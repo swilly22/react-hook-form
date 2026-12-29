@@ -1,3 +1,5 @@
 export default <T>(data: T[], indexA: number, indexB: number): void => {
-  [data[indexA], data[indexB]] = [data[indexB], data[indexA]];
+  const tmp = data[indexA];
+  data[indexA] = data[indexB];
+  data[indexB] = tmp;
 };

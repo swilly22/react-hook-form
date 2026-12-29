@@ -43,6 +43,7 @@ jobs:
           else xargs -r -d '\n' -a "$TESTS_FILE" pnpm run test --ci --runTestsByPath; fi
           pnpm test:type
 
+      # bundle size
       - name: Bundle watch
         run: |
           pnpm bundlewatch

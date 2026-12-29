@@ -1,6 +1,18 @@
 name: Unit Test / Lint
 
-on: [pull_request]
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+  actions: write
+  pull-requests: write
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -18,9 +30,17 @@ jobs:
           pnpm lint
           pnpm type
 
+      - id: auryn
+        uses: FalkorDB/auryn-test-impact@v1
+        continue-on-error: true
+
       - name: Test
+        env:
+          ALL: ${{ steps.auryn.outcome != 'success' || steps.auryn.outputs.run-all != 'false' }}
+          TESTS_FILE: ${{ steps.auryn.outputs.tests-file }}
         run: |
-          pnpm run test --ci
+          if [ "$ALL" = true ]; then pnpm run test --ci
+          else xargs -r -d '\n' -a "$TESTS_FILE" pnpm run test --ci --runTestsByPath; fi
           pnpm test:type
 
       - name: Bundle watch
